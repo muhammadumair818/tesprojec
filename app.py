@@ -1,9 +1,9 @@
 import csv
 import io
+import os
 import secrets
 import sqlite3
 import time
-import os
 from contextlib import closing
 from datetime import datetime, timedelta, timezone
 from urllib.parse import quote
@@ -29,10 +29,16 @@ st.set_page_config(
 )
 
 # ==========================================
-# CUSTOM PROFESSIONAL CSS (NAVY & EMERALD)
+# CUSTOM PROFESSIONAL CSS (FORCED LIGHT THEME — NAVY & TEAL)
 # ==========================================
 st.markdown("""
 <style>
+    /* Force clean Light Theme even when Streamlit is in Dark Mode */
+    .stApp, [data-testid="stAppViewContainer"], [data-testid="stHeader"] {
+        background-color: #f8fafc !important;
+        color: #0f172a !important;
+    }
+
     /* Clean page background & spacing */
     .block-container {
         padding-top: 1.6rem;
@@ -40,10 +46,25 @@ st.markdown("""
         max-width: 1200px;
     }
 
+    /* Global text readability */
+    .stApp p, .stApp label, .stApp h1, .stApp h2, .stApp h3, .stApp h4 {
+        color: #0f172a !important;
+    }
+
+    /* Selectbox & Inputs light styling */
+    [data-baseweb="select"] > div,
+    [data-testid="stTextInput"] input,
+    [data-testid="stNumberInput"] input {
+        background-color: #ffffff !important;
+        color: #0f172a !important;
+        border: 1px solid #cbd5e1 !important;
+        border-radius: 8px !important;
+    }
+
     /* Sidebar polish */
     section[data-testid="stSidebar"] {
-        background: #0f172a;
-        color: #f8fafc;
+        background: #0f172a !important;
+        color: #f8fafc !important;
     }
     section[data-testid="stSidebar"] * {
         color: #e2e8f0 !important;
@@ -52,14 +73,32 @@ st.markdown("""
         border-color: rgba(148, 163, 184, 0.25);
     }
 
+    /* Override Streamlit default red on primary/link buttons */
+    .stButton > button[kind="primary"],
+    .stLinkButton > a {
+        background-color: #0f766e !important;
+        border: 1px solid #0f766e !important;
+        color: #ffffff !important;
+        border-radius: 10px !important;
+        font-weight: 600 !important;
+    }
+    .stButton > button[kind="primary"]:hover,
+    .stLinkButton > a:hover {
+        background-color: #115e59 !important;
+        border-color: #115e59 !important;
+    }
+
     /* Hero Banner */
     .hero-card {
         background: linear-gradient(135deg, #0f172a 0%, #0f766e 60%, #10b981 100%);
-        color: #ffffff;
+        color: #ffffff !important;
         padding: 2.5rem 2.75rem;
         border-radius: 18px;
         margin-bottom: 1.75rem;
-        box-shadow: 0 18px 36px -12px rgba(15, 23, 42, 0.28);
+        box-shadow: 0 18px 36px -12px rgba(15, 23, 42, 0.22);
+    }
+    .hero-card * {
+        color: #ffffff !important;
     }
     .hero-badge {
         display: inline-block;
@@ -87,6 +126,32 @@ st.markdown("""
         line-height: 1.55;
     }
 
+    /* Metric Cards — High Contrast Fix */
+    div[data-testid="stMetric"] {
+        background: #ffffff !important;
+        border: 1px solid #e2e8f0 !important;
+        border-left: 4px solid #0f766e !important;
+        border-radius: 12px !important;
+        padding: 1rem 1.25rem !important;
+        box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05) !important;
+    }
+    div[data-testid="stMetricLabel"] p {
+        color: #475569 !important;
+        font-weight: 600 !important;
+        font-size: 0.92rem !important;
+    }
+    div[data-testid="stMetricValue"] {
+        color: #0f172a !important;
+        font-weight: 800 !important;
+    }
+    div[data-testid="stMetricDelta"] {
+        background-color: #ecfdf5 !important;
+        color: #065f46 !important;
+        padding: 0.15rem 0.55rem !important;
+        border-radius: 999px !important;
+        width: fit-content !important;
+    }
+
     /* Doctor Cards */
     .doc-card {
         background: #ffffff;
@@ -105,12 +170,12 @@ st.markdown("""
     .doc-name {
         font-size: 1.15rem;
         font-weight: 700;
-        color: #0f172a;
+        color: #0f172a !important;
         margin: 0;
     }
     .doc-spec {
         font-size: 0.88rem;
-        color: #0f766e;
+        color: #0f766e !important;
         font-weight: 700;
         text-transform: uppercase;
         letter-spacing: 0.04em;
@@ -118,17 +183,18 @@ st.markdown("""
     }
     .doc-meta {
         font-size: 0.9rem;
-        color: #475569;
+        color: #475569 !important;
         margin: 0.28rem 0;
     }
 
     /* Info Step Cards */
     .info-card {
-        background: #f8fafc;
+        background: #ffffff;
         border: 1px solid #e2e8f0;
         border-radius: 14px;
         padding: 1.25rem 1.35rem;
         height: 100%;
+        color: #0f172a !important;
     }
     .info-num {
         display: inline-block;
@@ -137,7 +203,7 @@ st.markdown("""
         line-height: 28px;
         text-align: center;
         background: #0f766e;
-        color: #ffffff;
+        color: #ffffff !important;
         border-radius: 50%;
         font-weight: 700;
         font-size: 0.85rem;
@@ -153,9 +219,9 @@ st.markdown("""
         font-weight: 700;
         letter-spacing: 0.04em;
     }
-    .badge-verified   { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
-    .badge-unverified { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
-    .badge-cancelled  { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+    .badge-verified   { background: #dcfce7; color: #166534 !important; border: 1px solid #86efac; }
+    .badge-unverified { background: #fef3c7; color: #92400e !important; border: 1px solid #fcd34d; }
+    .badge-cancelled  { background: #fee2e2; color: #991b1b !important; border: 1px solid #fca5a5; }
 
     /* Digital Appointment Slip */
     .slip-card {
@@ -165,6 +231,7 @@ st.markdown("""
         padding: 1.75rem 2rem;
         box-shadow: 0 12px 30px -8px rgba(15, 23, 42, 0.12);
         margin-bottom: 1rem;
+        color: #0f172a !important;
     }
     .slip-header {
         display: flex;
@@ -177,7 +244,7 @@ st.markdown("""
     .token-big {
         font-size: 2.5rem;
         font-weight: 800;
-        color: #0f766e;
+        color: #0f766e !important;
         line-height: 1;
     }
     .step-box {
@@ -187,17 +254,8 @@ st.markdown("""
         padding: 1rem 1.2rem;
         margin: 0.85rem 0;
         font-size: 0.94rem;
-        color: #1e293b;
+        color: #1e293b !important;
         line-height: 1.6;
-    }
-
-    /* Metric card polish */
-    div[data-testid="stMetric"] {
-        background: #ffffff;
-        border: 1px solid #e2e8f0;
-        border-radius: 12px;
-        padding: 1rem 1.2rem;
-        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
     }
 </style>
 """, unsafe_allow_html=True)
