@@ -18,6 +18,7 @@ ADDRESS = "Main Mardan Road, Swabi, Khyber Pakhtunkhwa"
 SUPPORT = "03130380173"   # Easypaisa + WhatsApp
 ADMIN_EMAIL = "admin@gmail.com"
 ADMIN_PASS = "admin1234"
+WEEK_DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
 PKT = timezone(timedelta(hours=5))
 DB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "clinic.db")
 
@@ -29,52 +30,103 @@ st.set_page_config(
 )
 
 # ==========================================
-# CUSTOM PROFESSIONAL CSS (FORCED LIGHT THEME — NAVY & TEAL)
+# HIGH-CONTRAST LIGHT THEME CSS (NAVY & TEAL)
 # ==========================================
 st.markdown("""
 <style>
-    /* Force clean Light Theme even when Streamlit is in Dark Mode */
-    .stApp, [data-testid="stAppViewContainer"], [data-testid="stHeader"] {
-        background-color: #f8fafc !important;
+    /* 1. Force Light Background Everywhere */
+    .stApp,
+    [data-testid="stAppViewContainer"],
+    [data-testid="stHeader"],
+    [data-testid="stToolbar"] {
+        background-color: #f4f7f9 !important;
         color: #0f172a !important;
     }
 
-    /* Clean page background & spacing */
     .block-container {
-        padding-top: 1.6rem;
+        padding-top: 1.5rem;
         padding-bottom: 3rem;
         max-width: 1200px;
     }
 
-    /* Global text readability */
-    .stApp p, .stApp label, .stApp h1, .stApp h2, .stApp h3, .stApp h4 {
-        color: #0f172a !important;
+    /* 2. Headings, Paragraphs, Labels */
+    .stApp h1, .stApp h2, .stApp h3, .stApp h4,
+    .stApp p, .stApp label, .stApp span {
+        color: #0f172a;
     }
 
-    /* Selectbox & Inputs light styling */
-    [data-baseweb="select"] > div,
+    /* 3. Sidebar (Deep Navy) */
+    section[data-testid="stSidebar"] {
+        background-color: #0f172a !important;
+    }
+    section[data-testid="stSidebar"] * {
+        color: #f1f5f9 !important;
+    }
+    section[data-testid="stSidebar"] hr {
+        border-color: rgba(148, 163, 184, 0.25) !important;
+    }
+
+    /* 4. Inputs, Selectboxes, Dropdown Popovers (Fix Black Boxes) */
     [data-testid="stTextInput"] input,
-    [data-testid="stNumberInput"] input {
+    [data-testid="stNumberInput"] input,
+    [data-testid="stDateInput"] input,
+    [data-baseweb="input"] > div,
+    [data-baseweb="base-input"] {
+        background-color: #ffffff !important;
+        color: #0f172a !important;
+        -webkit-text-fill-color: #0f172a !important;
+        border-color: #cbd5e1 !important;
+        border-radius: 8px !important;
+    }
+    [data-baseweb="select"] > div {
         background-color: #ffffff !important;
         color: #0f172a !important;
         border: 1px solid #cbd5e1 !important;
         border-radius: 8px !important;
     }
+    [data-baseweb="select"] span,
+    [data-baseweb="select"] div {
+        color: #0f172a !important;
+    }
+    [data-baseweb="select"] svg {
+        fill: #334155 !important;
+    }
+    [data-baseweb="popover"] ul,
+    [data-baseweb="menu"],
+    ul[role="listbox"] {
+        background-color: #ffffff !important;
+        border: 1px solid #cbd5e1 !important;
+    }
+    ul[role="listbox"] li,
+    [data-baseweb="menu"] li {
+        background-color: #ffffff !important;
+        color: #0f172a !important;
+    }
+    ul[role="listbox"] li:hover,
+    [data-baseweb="menu"] li:hover {
+        background-color: #f0fdfa !important;
+        color: #0f766e !important;
+    }
 
-    /* Sidebar polish */
-    section[data-testid="stSidebar"] {
-        background: #0f172a !important;
-        color: #f8fafc !important;
+    /* 5. All Buttons (Primary, Secondary, Form Submit, Link, Download) */
+    .stButton > button,
+    .stFormSubmitButton > button,
+    .stDownloadButton > button {
+        background-color: #ffffff !important;
+        color: #0f172a !important;
+        border: 1px solid #cbd5e1 !important;
+        border-radius: 10px !important;
+        font-weight: 600 !important;
     }
-    section[data-testid="stSidebar"] * {
-        color: #e2e8f0 !important;
+    .stButton > button:hover,
+    .stFormSubmitButton > button:hover,
+    .stDownloadButton > button:hover {
+        border-color: #0f766e !important;
+        color: #0f766e !important;
+        background-color: #f0fdfa !important;
     }
-    section[data-testid="stSidebar"] hr {
-        border-color: rgba(148, 163, 184, 0.25);
-    }
-
-    /* Override Streamlit default red on primary/link buttons */
     .stButton > button[kind="primary"],
+    .stFormSubmitButton > button[kind="primary"],
     .stLinkButton > a {
         background-color: #0f766e !important;
         border: 1px solid #0f766e !important;
@@ -82,112 +134,118 @@ st.markdown("""
         border-radius: 10px !important;
         font-weight: 600 !important;
     }
+    .stButton > button[kind="primary"] *,
+    .stFormSubmitButton > button[kind="primary"] *,
+    .stLinkButton > a * {
+        color: #ffffff !important;
+    }
     .stButton > button[kind="primary"]:hover,
+    .stFormSubmitButton > button[kind="primary"]:hover,
     .stLinkButton > a:hover {
         background-color: #115e59 !important;
         border-color: #115e59 !important;
     }
 
-    /* Hero Banner */
-    .hero-card {
-        background: linear-gradient(135deg, #0f172a 0%, #0f766e 60%, #10b981 100%);
-        color: #ffffff !important;
-        padding: 2.5rem 2.75rem;
-        border-radius: 18px;
-        margin-bottom: 1.75rem;
-        box-shadow: 0 18px 36px -12px rgba(15, 23, 42, 0.22);
+    /* 6. Alert Boxes (Success, Info, Warning, Error) — High Contrast Fix */
+    [data-testid="stAlert"] {
+        border-radius: 10px !important;
+        border: 1px solid #cbd5e1 !important;
     }
-    .hero-card * {
+    [data-testid="stAlert"] p,
+    [data-testid="stAlert"] span,
+    [data-testid="stAlert"] strong {
+        color: #0f172a !important;
+    }
+    div[data-testid="stAlert"]:has(div[class*="success"]),
+    .element-container .stSuccess {
+        background-color: #ecfdf5 !important;
+        border: 1px solid #6ee7b7 !important;
+    }
+    div[data-testid="stAlert"] > div {
+        background-color: #e0f2fe !important;
+        color: #0f172a !important;
+        border-radius: 10px !important;
+    }
+
+    /* 7. Tabs styling */
+    button[data-baseweb="tab"] p {
+        color: #475569 !important;
+        font-weight: 600 !important;
+    }
+    button[data-baseweb="tab"][aria-selected="true"] p {
+        color: #0f766e !important;
+        font-weight: 700 !important;
+    }
+
+    /* 8. Hero Banner — Explicit White Text */
+    .hero-card {
+        background: linear-gradient(135deg, #0f172a 0%, #0f766e 60%, #059669 100%);
+        padding: 2.4rem 2.6rem;
+        border-radius: 18px;
+        margin-bottom: 1.6rem;
+        box-shadow: 0 16px 32px -12px rgba(15, 23, 42, 0.25);
+    }
+    .hero-card, .hero-card p, .hero-card div, .hero-card span {
         color: #ffffff !important;
     }
     .hero-badge {
         display: inline-block;
         background: rgba(255, 255, 255, 0.16);
-        border: 1px solid rgba(255, 255, 255, 0.28);
+        border: 1px solid rgba(255, 255, 255, 0.30);
         padding: 0.28rem 0.85rem;
         border-radius: 999px;
-        font-size: 0.8rem;
+        font-size: 0.82rem;
         font-weight: 600;
-        letter-spacing: 0.03em;
-        margin-bottom: 1rem;
+        margin-bottom: 0.9rem;
     }
     .hero-title {
-        font-size: 2.3rem;
+        font-size: 2.25rem;
         font-weight: 800;
-        margin: 0 0 0.5rem 0;
-        letter-spacing: -0.025em;
+        margin: 0 0 0.45rem 0;
+        letter-spacing: -0.02em;
         line-height: 1.15;
     }
     .hero-sub {
         font-size: 1.05rem;
-        opacity: 0.92;
+        opacity: 0.95;
         margin: 0;
         max-width: 680px;
         line-height: 1.55;
     }
 
-    /* Metric Cards — High Contrast Fix */
+    /* 9. Metric Cards */
     div[data-testid="stMetric"] {
         background: #ffffff !important;
         border: 1px solid #e2e8f0 !important;
         border-left: 4px solid #0f766e !important;
         border-radius: 12px !important;
         padding: 1rem 1.25rem !important;
-        box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05) !important;
+        box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04) !important;
     }
     div[data-testid="stMetricLabel"] p {
         color: #475569 !important;
         font-weight: 600 !important;
-        font-size: 0.92rem !important;
     }
     div[data-testid="stMetricValue"] {
         color: #0f172a !important;
         font-weight: 800 !important;
     }
-    div[data-testid="stMetricDelta"] {
-        background-color: #ecfdf5 !important;
-        color: #065f46 !important;
-        padding: 0.15rem 0.55rem !important;
-        border-radius: 999px !important;
-        width: fit-content !important;
-    }
 
-    /* Doctor Cards */
+    /* 10. Doctor Cards */
     .doc-card {
         background: #ffffff;
         border: 1px solid #e2e8f0;
         border-top: 4px solid #0f766e;
         border-radius: 14px;
-        padding: 1.4rem;
-        margin-bottom: 0.75rem;
-        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
-        transition: transform 0.18s ease, box-shadow 0.18s ease;
+        padding: 1.35rem;
+        margin-bottom: 0.7rem;
+        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
     }
-    .doc-card:hover {
-        transform: translateY(-3px);
-        box-shadow: 0 12px 24px rgba(15, 23, 42, 0.10);
-    }
-    .doc-name {
-        font-size: 1.15rem;
-        font-weight: 700;
-        color: #0f172a !important;
-        margin: 0;
-    }
-    .doc-spec {
-        font-size: 0.88rem;
-        color: #0f766e !important;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.04em;
-        margin: 0.2rem 0 0.85rem 0;
-    }
-    .doc-meta {
-        font-size: 0.9rem;
-        color: #475569 !important;
-        margin: 0.28rem 0;
-    }
+    .doc-name { font-size: 1.15rem; font-weight: 700; color: #0f172a !important; margin: 0; }
+    .doc-spec { font-size: 0.84rem; color: #0f766e !important; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; margin: 0.2rem 0 0.8rem 0; }
+    .doc-meta { font-size: 0.9rem; color: #475569 !important; margin: 0.25rem 0; }
 
-    /* Info Step Cards */
+    /* 11. Info Step Cards */
     .info-card {
         background: #ffffff;
         border: 1px solid #e2e8f0;
@@ -198,64 +256,33 @@ st.markdown("""
     }
     .info-num {
         display: inline-block;
-        width: 28px;
-        height: 28px;
-        line-height: 28px;
-        text-align: center;
-        background: #0f766e;
-        color: #ffffff !important;
-        border-radius: 50%;
-        font-weight: 700;
-        font-size: 0.85rem;
-        margin-bottom: 0.65rem;
+        width: 28px; height: 28px; line-height: 28px; text-align: center;
+        background: #0f766e; color: #ffffff !important;
+        border-radius: 50%; font-weight: 700; font-size: 0.85rem; margin-bottom: 0.6rem;
     }
 
-    /* Status Pill Badges */
-    .badge {
-        display: inline-block;
-        padding: 0.24rem 0.72rem;
-        border-radius: 999px;
-        font-size: 0.76rem;
-        font-weight: 700;
-        letter-spacing: 0.04em;
-    }
+    /* 12. Status Badges & Slip */
+    .badge { display: inline-block; padding: 0.24rem 0.72rem; border-radius: 999px; font-size: 0.76rem; font-weight: 700; }
     .badge-verified   { background: #dcfce7; color: #166534 !important; border: 1px solid #86efac; }
     .badge-unverified { background: #fef3c7; color: #92400e !important; border: 1px solid #fcd34d; }
     .badge-cancelled  { background: #fee2e2; color: #991b1b !important; border: 1px solid #fca5a5; }
-
-    /* Digital Appointment Slip */
     .slip-card {
-        background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+        background: #ffffff;
         border: 2px solid #0f766e;
         border-radius: 16px;
         padding: 1.75rem 2rem;
-        box-shadow: 0 12px 30px -8px rgba(15, 23, 42, 0.12);
+        box-shadow: 0 10px 26px -8px rgba(15, 23, 42, 0.10);
         margin-bottom: 1rem;
-        color: #0f172a !important;
     }
     .slip-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        border-bottom: 1.5px dashed #cbd5e1;
-        padding-bottom: 1rem;
-        margin-bottom: 1.1rem;
+        display: flex; justify-content: space-between; align-items: center;
+        border-bottom: 1.5px dashed #cbd5e1; padding-bottom: 1rem; margin-bottom: 1.1rem;
     }
-    .token-big {
-        font-size: 2.5rem;
-        font-weight: 800;
-        color: #0f766e !important;
-        line-height: 1;
-    }
+    .token-big { font-size: 2.5rem; font-weight: 800; color: #0f766e !important; line-height: 1; }
     .step-box {
-        background: #f0fdfa;
-        border-left: 4px solid #0f766e;
-        border-radius: 10px;
-        padding: 1rem 1.2rem;
-        margin: 0.85rem 0;
-        font-size: 0.94rem;
-        color: #1e293b !important;
-        line-height: 1.6;
+        background: #f0fdfa; border-left: 4px solid #0f766e;
+        border-radius: 10px; padding: 1rem 1.2rem; margin: 0.85rem 0;
+        font-size: 0.94rem; color: #0f172a !important; line-height: 1.6;
     }
 </style>
 """, unsafe_allow_html=True)
@@ -300,14 +327,18 @@ def init():
             status TEXT,
             created TEXT
         );
+        CREATE TABLE IF NOT EXISTS weekly_schedule(
+            doctor_id INT,
+            weekday TEXT,
+            available INT DEFAULT 1,
+            PRIMARY KEY (doctor_id, weekday)
+        );
         CREATE UNIQUE INDEX IF NOT EXISTS one_token
             ON bookings(doctor_id, day, token) WHERE status != 'Cancelled';
         """)
-        # Safe migrations for existing clinic.db
         cols = [r[1] for r in c.execute("PRAGMA table_info(bookings)").fetchall()]
         if "notes" not in cols:
             c.execute("ALTER TABLE bookings ADD COLUMN notes TEXT DEFAULT ''")
-        # Convert legacy statuses into Unverified / Verified cleanly
         c.execute("UPDATE bookings SET status='Unverified' WHERE status IN ('Unpaid','Pending')")
         c.execute("UPDATE bookings SET status='Verified' WHERE status='Confirmed'")
 
@@ -320,18 +351,38 @@ def init():
                     ("Dr. Kamran Yousafzai", "Skin Specialist", "17:00", 15, 16, 1500),
                 ],
             )
+        # Ensure every doctor has a weekly_schedule row for Mon-Sat
+        doc_ids = [r[0] for r in c.execute("SELECT id FROM doctors").fetchall()]
+        for did in doc_ids:
+            for wd in WEEK_DAYS:
+                c.execute(
+                    "INSERT OR IGNORE INTO weekly_schedule(doctor_id, weekday, available) VALUES(?,?,1)",
+                    (did, wd),
+                )
+
+def next_date_for_weekday(weekday_name):
+    today = now().date()
+    for i in range(7):
+        d = today + timedelta(days=i)
+        if d.strftime("%A") == weekday_name:
+            return d
+    return today
+
+def doctors_for_weekday(weekday_name):
+    return query(
+        """SELECT d.* FROM doctors d
+           JOIN weekly_schedule w ON w.doctor_id = d.id
+           WHERE d.active=1 AND w.weekday=? AND w.available=1
+           ORDER BY d.id""",
+        (weekday_name,),
+    )
 
 def days():
     all_days = [now().date() + timedelta(i) for i in range(8)]
-    return [d for d in all_days if d.weekday() != 6]  # Closed Sundays
+    return [d for d in all_days if d.weekday() != 6]
 
 def nice_day(d):
-    label = d.strftime("%A, %d %B")
-    if d == now().date():
-        return f"Today — {label}"
-    if d == (now() + timedelta(days=1)).date():
-        return f"Tomorrow — {label}"
-    return label
+    return d.strftime("%A")  # Day name only
 
 def free_slots(doc, day):
     used = {
@@ -358,38 +409,22 @@ def book_token(doc, day, patient, age, phone, notes=""):
         ).fetchone()[0]
         if not slots:
             c.execute("ROLLBACK")
-            return None, "All tokens are booked for this doctor and date."
+            return None, "All tokens are booked for this doctor and day."
         if unverified_cnt >= 3:
             c.execute("ROLLBACK")
-            return None, "This mobile number already has 3 unverified bookings. Please complete payment verification on WhatsApp first."
+            return None, "This mobile number already has 3 unverified bookings. Please verify on WhatsApp first."
 
         code = secrets.token_urlsafe(6).upper()
         c.execute(
             """INSERT INTO bookings(code, doctor_id, day, token, time, patient, age, phone, fee, notes, status, created)
                VALUES(?,?,?,?,?,?,?,?,?,?,'Unverified',?)""",
-            (
-                code,
-                doc["id"],
-                day.isoformat(),
-                slots[0][0],
-                slots[0][1],
-                patient,
-                age,
-                phone,
-                doc["fee"],
-                notes,
-                now().isoformat(),
-            ),
+            (code, doc["id"], day.isoformat(), slots[0][0], slots[0][1], patient, age, phone, doc["fee"], notes, now().isoformat()),
         )
         c.execute("COMMIT")
         return code, ""
 
 def status_badge(status):
-    cls = {
-        "Verified": "badge-verified",
-        "Unverified": "badge-unverified",
-        "Cancelled": "badge-cancelled",
-    }.get(status, "badge-unverified")
+    cls = {"Verified": "badge-verified", "Unverified": "badge-unverified", "Cancelled": "badge-cancelled"}.get(status, "badge-unverified")
     return f'<span class="badge {cls}">{status.upper()}</span>'
 
 # ==========================================
@@ -408,7 +443,7 @@ def render_slip(code):
     <div class="slip-card">
         <div class="slip-header">
             <div>
-                <div style="font-size:0.78rem;color:#64748b;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;">{NAME} • Digital Appointment Slip</div>
+                <div style="font-size:0.78rem;color:#64748b;font-weight:700;text-transform:uppercase;">{NAME} • Digital Appointment Slip</div>
                 <div style="font-size:1.35rem;font-weight:800;color:#0f172a;margin-top:3px;">{b['patient']} ({b['age']} yrs)</div>
                 <div style="font-size:0.94rem;color:#475569;">{b['doctor']} — {b['specialty']}</div>
             </div>
@@ -427,7 +462,7 @@ def render_slip(code):
 
     c1, c2 = st.columns([1.2, 1])
     with c1:
-        st.caption("Reference Booking Code (include this when messaging on WhatsApp):")
+        st.caption("Reference Booking Code (include this on WhatsApp):")
         st.code(b["code"], language=None)
     with c2:
         if b.get("notes"):
@@ -442,14 +477,12 @@ def render_slip(code):
         st.markdown(f"""
         <div class="step-box">
             <b>Current Status: UNVERIFIED</b><br>
-            To verify your appointment:<br>
             1. Transfer <b>Rs. {b['fee']:,}</b> via Easypaisa to <b>{SUPPORT}</b>.<br>
             2. Take a screenshot of the payment receipt.<br>
-            3. Click the button below to send your <b>screenshot & booking details on WhatsApp</b>.<br>
-            Our admin will check your payment and mark your booking as <b>Verified</b>.
+            3. Click below to send your <b>screenshot & booking details on WhatsApp</b>.<br>
+            Our admin will verify your payment and confirm your booking.
         </div>
         """, unsafe_allow_html=True)
-
         msg = (
             f"Assalam-o-Alaikum, {NAME}\n"
             f"Please verify my appointment:\n"
@@ -481,39 +514,45 @@ def home_page():
     </div>
     """, unsafe_allow_html=True)
 
-    docs = query("SELECT * FROM doctors WHERE active=1")
-    day = st.selectbox("Select Date to Check Doctor Schedules", days(), format_func=nice_day)
+    today_name = now().strftime("%A")
+    default_idx = WEEK_DAYS.index(today_name) if today_name in WEEK_DAYS else 0
+    selected_weekday = st.selectbox("Select Day to Check Doctor Schedules", WEEK_DAYS, index=default_idx)
+    target_date = next_date_for_weekday(selected_weekday)
+    docs = doctors_for_weekday(selected_weekday)
 
     m1, m2 = st.columns(2)
-    m1.metric("Available Specialists", len(docs))
-    m2.metric("Clinic Hours", "9 AM – 9 PM", "Mon – Sat")
+    m1.metric(f"Doctors on {selected_weekday}", len(docs))
+    m2.metric("Clinic Hours", "9 AM – 9 PM")
 
-    st.markdown("### 👨‍⚕️ Our Specialists")
-    cols = st.columns(3)
-    for idx, d in enumerate(docs):
-        slots = free_slots(d, day)
-        remaining = len(slots)
-        limit = max(d["daily_limit"], 1)
-        pct = min(max(remaining / limit, 0.0), 1.0)
-        start_fmt = datetime.strptime(d["start"], "%H:%M").strftime("%I:%M %p")
+    st.markdown(f"### 👨‍⚕️ Specialists Available on {selected_weekday}")
+    if not docs:
+        st.info(f"No doctors are scheduled for {selected_weekday}. Please select another day.")
+    else:
+        cols = st.columns(3)
+        for idx, d in enumerate(docs):
+            slots = free_slots(d, target_date)
+            remaining = len(slots)
+            limit = max(d["daily_limit"], 1)
+            pct = min(max(remaining / limit, 0.0), 1.0)
+            start_fmt = datetime.strptime(d["start"], "%H:%M").strftime("%I:%M %p")
 
-        with cols[idx % 3]:
-            st.markdown(f"""
-            <div class="doc-card">
-                <p class="doc-name">{d['name']}</p>
-                <p class="doc-spec">{d['specialty']}</p>
-                <p class="doc-meta">🕒 Starts at <b>{start_fmt}</b> ({d['minutes']} min/patient)</p>
-                <p class="doc-meta">💳 Fee: <b>Rs. {d['fee']:,}</b></p>
-            </div>
-            """, unsafe_allow_html=True)
-            st.progress(pct, text=f"{remaining} / {d['daily_limit']} slots left")
-            if slots:
-                if st.button(f"Book Now (Next: {slots[0][1]})", key=f"quick_{d['id']}", type="primary", use_container_width=True):
-                    st.session_state.preselected_doc = d["id"]
-                    st.session_state.nav = "Book Appointment"
-                    st.rerun()
-            else:
-                st.error("Fully booked for this day.")
+            with cols[idx % 3]:
+                st.markdown(f"""
+                <div class="doc-card">
+                    <p class="doc-name">{d['name']}</p>
+                    <p class="doc-spec">{d['specialty']}</p>
+                    <p class="doc-meta">🕒 Starts at <b>{start_fmt}</b> ({d['minutes']} min/patient)</p>
+                    <p class="doc-meta">💳 Fee: <b>Rs. {d['fee']:,}</b></p>
+                </div>
+                """, unsafe_allow_html=True)
+                st.progress(pct, text=f"{remaining} / {d['daily_limit']} slots left")
+                if slots:
+                    if st.button(f"Book Now (Next: {slots[0][1]})", key=f"quick_{d['id']}", type="primary", use_container_width=True):
+                        st.session_state.preselected_doc = d["id"]
+                        st.session_state.nav = "Book Appointment"
+                        st.rerun()
+                else:
+                    st.error("Fully booked for this day.")
 
     st.markdown("### How Online Booking Works")
     h1, h2, h3 = st.columns(3)
@@ -544,9 +583,17 @@ def home_page():
 
 def booking_page():
     st.title("📅 Book Appointment")
-    docs = query("SELECT * FROM doctors WHERE active=1")
-    if not docs:
+    all_docs = query("SELECT * FROM doctors WHERE active=1")
+    if not all_docs:
         st.warning("No doctors are currently available for booking.")
+        return
+
+    day = st.selectbox("Choose Day", days(), format_func=nice_day)
+    day_name = day.strftime("%A")
+    docs = doctors_for_weekday(day_name)
+
+    if not docs:
+        st.warning(f"No doctors are scheduled on {day_name}. Please select another day.")
         return
 
     pre_idx = 0
@@ -564,11 +611,9 @@ def booking_page():
             index=pre_idx,
             format_func=lambda d: f"{d['name']} — {d['specialty']} (Rs. {d['fee']:,})",
         )
-        day = st.selectbox("Choose Date", days(), format_func=nice_day)
         slots = free_slots(doc, day)
-
         if not slots:
-            st.error("No tokens are left for this doctor on the selected date. Please choose another day.")
+            st.error(f"No tokens left for {doc['name']} on {day_name}. Please choose another day.")
             return
 
         with st.form("book_form", clear_on_submit=False):
@@ -579,8 +624,7 @@ def booking_page():
             phone = c_phone.text_input("Mobile Number (WhatsApp) *", max_chars=11, placeholder="03XXXXXXXXX")
             notes = st.text_input("Reason for Visit / Symptoms (Optional)", max_chars=140, placeholder="e.g., Fever, follow-up checkup")
 
-            submitted = st.form_submit_button("🎟️ Submit Appointment Request", type="primary", use_container_width=True)
-            if submitted:
+            if st.form_submit_button("🎟️ Submit Appointment Request", type="primary", use_container_width=True):
                 if not patient.strip() or age is None or not (phone.isdigit() and len(phone) == 11 and phone.startswith("03")):
                     st.error("Please enter a valid patient name, age, and 11-digit mobile number starting with 03.")
                 else:
@@ -595,11 +639,11 @@ def booking_page():
         with st.container(border=True):
             st.markdown("#### Appointment Summary")
             st.metric("Next Token Number", f"#{slots[0][0]}", f"Est. Time: {slots[0][1]}")
+            st.write(f"**Day:** {day_name}")
             st.write(f"**Doctor:** {doc['name']}")
             st.write(f"**Specialty:** {doc['specialty']}")
             st.write(f"**Fee:** Rs. {doc['fee']:,}")
-            st.write(f"**Initial Status:** Unverified")
-            st.caption("After submitting, send your payment screenshot on WhatsApp so our admin can verify your booking.")
+            st.write("**Initial Status:** Unverified")
 
     if "last_code" in st.session_state:
         st.divider()
@@ -610,7 +654,7 @@ def admin_page():
     st.title("🛡️ Admin Dashboard")
 
     if not st.session_state.get("admin"):
-        st.write("Sign in to verify patient payments, view all-day historical records, and manage doctors.")
+        st.write("Sign in to verify patient payments, view all-day records, and manage the weekly doctor timetable.")
         c_left, _ = st.columns([1.2, 1])
         with c_left:
             with st.container(border=True):
@@ -633,7 +677,11 @@ def admin_page():
         st.session_state.admin = False
         st.rerun()
 
-    tab_appts, tab_docs = st.tabs(["📋 All Appointments & Verification", "👨‍⚕️ Manage Doctors"])
+    tab_appts, tab_week, tab_docs = st.tabs([
+        "📋 All Appointments & Verification",
+        "🗓️ Weekly Timetable",
+        "👨‍⚕️ Manage Doctors",
+    ])
 
     with tab_appts:
         f1, f2, f3, f4 = st.columns([1.1, 1.1, 1.1, 1.5])
@@ -652,8 +700,7 @@ def admin_page():
                 """SELECT b.id, b.code, b.day, d.name doctor, b.token, b.time, b.patient, b.age, b.phone,
                           b.fee, b.notes, b.status, b.created
                    FROM bookings b JOIN doctors d ON d.id=b.doctor_id
-                   WHERE b.day=?
-                   ORDER BY b.day DESC, d.id, b.token""",
+                   WHERE b.day=? ORDER BY b.day DESC, d.id, b.token""",
                 (selected_day.isoformat(),),
             )
         else:
@@ -664,7 +711,6 @@ def admin_page():
                    ORDER BY b.day DESC, b.id DESC"""
             )
 
-        # Daily / Total KPIs
         verified_rev = sum(r["fee"] for r in rows if r["status"] == "Verified")
         unverified_cnt = sum(1 for r in rows if r["status"] == "Unverified")
         verified_cnt = sum(1 for r in rows if r["status"] == "Verified")
@@ -682,11 +728,7 @@ def admin_page():
             q = search_q.strip().lower()
             filtered = [
                 r for r in filtered
-                if q in r["patient"].lower()
-                or q in r["phone"]
-                or q in r["code"].lower()
-                or q in r["doctor"].lower()
-                or q in r["day"]
+                if q in r["patient"].lower() or q in r["phone"] or q in r["code"].lower() or q in r["doctor"].lower() or q in r["day"]
             ]
 
         if not filtered:
@@ -695,17 +737,9 @@ def admin_page():
             st.dataframe(
                 [
                     {
-                        "Date": r["day"],
-                        "Token": f"#{r['token']}",
-                        "Time": r["time"],
-                        "Code": r["code"],
-                        "Patient": r["patient"],
-                        "Age": r["age"],
-                        "Phone": r["phone"],
-                        "Doctor": r["doctor"],
-                        "Fee (Rs.)": r["fee"],
-                        "Status": r["status"],
-                        "Notes": r["notes"] or "-",
+                        "Date": r["day"], "Token": f"#{r['token']}", "Time": r["time"], "Code": r["code"],
+                        "Patient": r["patient"], "Age": r["age"], "Phone": r["phone"], "Doctor": r["doctor"],
+                        "Fee (Rs.)": r["fee"], "Status": r["status"], "Notes": r["notes"] or "-",
                     }
                     for r in filtered
                 ],
@@ -743,6 +777,44 @@ def admin_page():
                 query("UPDATE bookings SET status='Cancelled' WHERE id=?", (pick["id"],))
                 st.rerun()
 
+    with tab_week:
+        st.subheader("Weekly Doctor Timetable")
+        st.caption("View and update which doctors are available on each day of the week.")
+        docs = query("SELECT * FROM doctors ORDER BY id")
+        sched_rows = query("SELECT doctor_id, weekday, available FROM weekly_schedule")
+        sched_map = {(r["doctor_id"], r["weekday"]): bool(r["available"]) for r in sched_rows}
+
+        # Read-only overview table
+        overview = []
+        for d in docs:
+            row = {"Doctor": d["name"], "Specialty": d["specialty"]}
+            for wd in WEEK_DAYS:
+                row[wd[:3]] = "✅ Yes" if sched_map.get((d["id"], wd), True) else "❌ Off"
+            overview.append(row)
+        st.dataframe(overview, hide_index=True, use_container_width=True)
+
+        st.markdown("#### Update Weekly Schedule")
+        with st.form("weekly_timetable_form"):
+            updates = []
+            for d in docs:
+                st.markdown(f"**{d['name']}** — {d['specialty']}")
+                cols = st.columns(6)
+                for idx, wd in enumerate(WEEK_DAYS):
+                    checked = cols[idx].checkbox(
+                        wd[:3],
+                        value=sched_map.get((d["id"], wd), True),
+                        key=f"wk_{d['id']}_{wd}",
+                    )
+                    updates.append((int(checked), d["id"], wd))
+            if st.form_submit_button("💾 Save Weekly Timetable", type="primary"):
+                with closing(sqlite3.connect(DB)) as c, c:
+                    c.executemany(
+                        "INSERT OR REPLACE INTO weekly_schedule(available, doctor_id, weekday) VALUES(?,?,?)",
+                        updates,
+                    )
+                st.success("Weekly timetable updated successfully!")
+                st.rerun()
+
     with tab_docs:
         docs = query("SELECT * FROM doctors")
         d = st.selectbox(
@@ -777,10 +849,17 @@ def admin_page():
                         vals + (d["id"],),
                     )
                 else:
-                    query(
-                        "INSERT INTO doctors(name, specialty, start, minutes, daily_limit, fee, active) VALUES(?,?,?,?,?,?,?)",
-                        vals,
-                    )
+                    with closing(sqlite3.connect(DB)) as c, c:
+                        cur = c.execute(
+                            "INSERT INTO doctors(name, specialty, start, minutes, daily_limit, fee, active) VALUES(?,?,?,?,?,?,?)",
+                            vals,
+                        )
+                        new_id = cur.lastrowid
+                        for wd in WEEK_DAYS:
+                            c.execute(
+                                "INSERT OR IGNORE INTO weekly_schedule(doctor_id, weekday, available) VALUES(?,?,1)",
+                                (new_id, wd),
+                            )
                 st.success("Doctor details saved.")
                 st.rerun()
 
